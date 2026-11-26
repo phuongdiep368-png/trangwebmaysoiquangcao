@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Máy soi quảng cáo – Dạy AI bằng ví dụ – GDCD 9</title>
+<style>
+:root{--tim:#4b3fa0;--tim2:#eeecfa;--xanh:#1f7a4d;--do:#c0392b;--vang:#fff4cc;--vien:#d6d3ea;--xam:#5b6770}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;color:#1f1d33;background:#f7f7fc}
+header{background:var(--tim);color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:24px}
+header p{margin:4px 0 0;font-size:14px;opacity:.92}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.buoc{background:#fff;border:1px solid var(--vien);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 8px;color:var(--tim);font-size:21px}
+.goi-y{background:var(--tim2);border-left:5px solid var(--tim);padding:10px 14px;border-radius:6px;margin:8px 0 12px;font-size:15px}
+.chon-bo{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.nut{background:var(--tim);color:#fff;border:0;padding:10px 16px;border-radius:8px;font-size:16px;cursor:pointer}
+.nut.phu{background:#fff;color:var(--tim);border:1px solid var(--tim)}
+.nut.on{outline:3px solid #f2c94c}
+.vd{display:flex;align-items:center;gap:10px;border-bottom:1px dashed var(--vien);padding:8px 2px}
+.vd .cau{flex:1}
+.vd button{border:1px solid #bbb;background:#fff;border-radius:18px;padding:7px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+.vd button.T.on{background:var(--xanh);color:#fff;border-color:var(--xanh)}
+.vd button.P.on{background:var(--do);color:#fff;border-color:var(--do)}
+.them{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.them input{flex:1;min-width:240px;font-size:16px;padding:8px;border:1px solid #aaa;border-radius:6px}
+.them select{font-size:16px;padding:8px;border-radius:6px}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--vien);padding:8px;text-align:left;vertical-align:top}
+th{background:#f0eff9}
+.dung{color:var(--xanh);font-weight:700}
+.sai{color:var(--do);font-weight:700}
+.T-tag{background:#e3f3ea;color:var(--xanh);padding:2px 8px;border-radius:10px;font-size:14px;white-space:nowrap}
+.P-tag{background:#fbe5e2;color:var(--do);padding:2px 8px;border-radius:10px;font-size:14px;white-space:nowrap}
+.diem{font-size:30px;font-weight:700;color:var(--tim)}
+.lich-su{font-size:15px}
+.an{display:none}
+.ghi-chu{font-size:14px;color:var(--xam);margin-top:4px}
+footer{font-size:13px;color:var(--xam);text-align:center;padding:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔎 Máy soi quảng cáo – Dạy AI bằng ví dụ</h1>
+  <p>Em gắn nhãn cho các câu quảng cáo → máy “học” từ ví dụ → thử máy trên câu mới → tìm chỗ máy sai. Chạy ngoại tuyến, không gửi dữ liệu đi đâu.</p>
+</header>
+<main>
+
+<div class="buoc">
+  <h2>Bước 1. Dạy máy bằng ví dụ</h2>
+  <div class="goi-y">Hai nhãn: <span class="T-tag">Thông tin kiểm chứng được</span> (có số liệu, tem, hóa đơn… em tự kiểm tra được) và <span class="P-tag">Phóng đại / gây hiểu lầm</span> (khẳng định tuyệt đối, “nhất”, ép mua gấp…). Hãy tự đọc và gắn nhãn – đừng bấm theo bạn!</div>
+  <div class="chon-bo">
+    <button class="nut phu on" id="boIt">Bộ ví dụ ÍT (6 câu)</button>
+    <button class="nut phu" id="boDu">Bộ ví dụ ĐẦY ĐỦ (20 câu)</button>
+    <button class="nut phu" id="goiY">Điền nhãn gợi ý của giáo viên</button>
+    <button class="nut phu" id="xoaNhan">Xóa nhãn</button>
+  </div>
+  <div id="dsViDu"></div>
+  <div class="them">
+    <input id="cauMoi" placeholder="Thêm ví dụ của nhóm em (một câu quảng cáo)…" maxlength="120">
+    <select id="nhanMoi"><option value="T">Kiểm chứng được</option><option value="P">Phóng đại</option></select>
+    <button class="nut phu" id="themVD">+ Thêm ví dụ</button>
+  </div>
+  <p style="margin-top:12px"><button class="nut" id="huanLuyen">Huấn luyện máy</button> <span id="ttHL" class="ghi-chu"></span></p>
+</div>
+
+<div class="buoc">
+  <h2>Bước 2. Thử máy trên 8 câu máy chưa từng thấy</h2>
+  <p><button class="nut" id="thu">Cho máy đoán</button> <label style="font-size:15px;margin-left:10px"><input type="checkbox" id="hienDA"> Hiện đáp án của giáo viên</label></p>
+  <div id="vungKQ" class="an">
+    <p>Máy đoán đúng: <span class="diem" id="diem">0/8</span></p>
+    <table>
+      <thead><tr><th>Câu thử</th><th>Máy đoán</th><th>Độ tự tin</th><th>Máy dựa vào các từ</th><th class="cotDA">Đáp án GV</th></tr></thead>
+      <tbody id="bangKQ"></tbody>
+    </table>
+  </div>
+  <div class="lich-su" id="lichSu"></div>
+</div>
+
+<div class="buoc">
+  <h2>Bước 3. Nhìn lại – ghi vào Phiếu học tập số 1 (phần C)</h2>
+  <ol>
+    <li>So sánh số câu đúng khi dạy bằng bộ ví dụ <b>ít</b> và bộ <b>đầy đủ</b>. Vì sao khác nhau?</li>
+    <li>Câu nào máy vẫn đoán sai? Máy đã “dựa vào” những từ nào? Máy có thật sự <i>hiểu</i> câu đó không?</li>
+    <li>Để biết một quảng cáo đèn có đúng không, người tiêu dùng thông minh phải kiểm tra thêm điều gì mà máy không làm được?</li>
+    <li><i>Thử thách:</i> Thêm <b>một</b> ví dụ của nhóm em để máy đoán đúng câu mẹo. Sau đó nghĩ ra một câu mẹo <b>mới</b> để lừa máy lần nữa.</li>
+  </ol>
+  <div class="goi-y">Ghi nhớ: Máy này chỉ học <b>các từ</b> thường xuất hiện trong ví dụ, không kiểm tra sự thật. Máy học từ dữ liệu con người đưa vào – dữ liệu ít hoặc lệch thì máy dễ sai. AI giúp lọc nhanh, nhưng <b>quyết định mua là của con người</b> và phải dựa trên thông tin kiểm chứng được.</div>
+</div>
+
+</main>
+<footer>Học liệu do giáo viên tự xây dựng (thuật toán Naive Bayes đơn giản) cho chủ đề STEAM GDCD 9 – Bài 8 “Tiêu dùng thông minh”. Các câu quảng cáo là câu mô phỏng, không nhắm vào thương hiệu thật.</footer>
+
+<script>// ===== Lõi "Máy soi quảng cáo" – bộ phân loại Naive Bayes đơn giản học từ ví dụ =====
+var SQC = (function () {
+  var NHAN = { T: "Thông tin kiểm chứng được", P: "Phóng đại / gây hiểu lầm" };
+
+  // Câu ví dụ để dạy máy. goiY = nhãn gợi ý của giáo viên. it = có trong "bộ ví dụ ít".
+  var VI_DU = [
+    { id: 1, cau: "Công suất 8 W, quang thông 500 lm, bảo hành 24 tháng", goiY: "T", it: true },
+    { id: 2, cau: "Đèn có nhãn năng lượng 5 sao, ghi rõ nơi sản xuất", goiY: "T", it: true },
+    { id: 3, cau: "Giá niêm yết 189.000 đồng, đổi trả trong 7 ngày nếu lỗi", goiY: "T", it: true },
+    { id: 4, cau: "Sáng nhất thị trường, bảo vệ mắt 100%", goiY: "P", it: true },
+    { id: 5, cau: "Giá sốc chỉ hôm nay, mua ngay kẻo hết", goiY: "P", it: true },
+    { id: 6, cau: "Siêu tiết kiệm, gần như không tốn điện", goiY: "P", it: true },
+    { id: 7, cau: "Tuổi thọ công bố 25.000 giờ, có hóa đơn và tem bảo hành", goiY: "T" },
+    { id: 8, cau: "Quạt dùng điện 220 V, công suất 40 W, có hướng dẫn sử dụng tiếng Việt", goiY: "T" },
+    { id: 9, cau: "Thông số ghi trên thân đèn: 7 W, 450 lm", goiY: "T" },
+    { id: 10, cau: "Có kiểm định an toàn điện, tem hợp quy rõ ràng", goiY: "T" },
+    { id: 11, cau: "Sản phẩm nặng 1,2 kg, kích thước ghi trên hộp", goiY: "T" },
+    { id: 12, cau: "Bảo hành tại cửa hàng, có số điện thoại chăm sóc khách hàng", goiY: "T" },
+    { id: 13, cau: "Ghi rõ thành phần vật liệu và cách vệ sinh", goiY: "T" },
+    { id: 14, cau: "Cam kết tuyệt đối không bao giờ hỏng", goiY: "P" },
+    { id: 15, cau: "Số 1 Việt Nam, ai cũng tin dùng", goiY: "P" },
+    { id: 16, cau: "Giảm giá 90% duy nhất trong 1 giờ", goiY: "P" },
+    { id: 17, cau: "Học sinh dùng là học giỏi ngay", goiY: "P" },
+    { id: 18, cau: "Mát lạnh như điều hòa mà chẳng tốn tiền điện", goiY: "P" },
+    { id: 19, cau: "Hàng hiệu giá rẻ nhất, chuyển khoản trước để giữ hàng", goiY: "P" },
+    { id: 20, cau: "Thần kì, hiệu quả tức thì cho mọi gia đình", goiY: "P" }
+  ];
+
+  // Câu thử – máy CHƯA từng thấy. dapAn = nhãn đúng theo giáo viên.
+  var CAU_THU = [
+    { id: "a", cau: "Đèn LED 6 W, quang thông 420 lm, bảo hành 12 tháng", dapAn: "T" },
+    { id: "b", cau: "Quạt mát nhất, tiết kiệm điện tuyệt đối", dapAn: "P" },
+    { id: "c", cau: "Có tem hợp quy và hướng dẫn an toàn khi sử dụng", dapAn: "T" },
+    { id: "d", cau: "Chỉ còn 3 sản phẩm, giá sốc mua ngay", dapAn: "P" },
+    { id: "e", cau: "Ghi rõ xuất xứ, công suất 25 W trên nhãn", dapAn: "T" },
+    { id: "f", cau: "Chỉ 5 W mà sáng bằng đèn 100 W", dapAn: "P",
+      ghiChu: "Câu mẹo: có số liệu nên trông giống thông tin thật, nhưng một đèn 5 W khó sáng bằng đèn 100 W. Phải kiểm chứng bằng quang thông (lm) ghi trên nhãn." },
+    { id: "g", cau: "Dùng đèn này mắt không bao giờ bị cận", dapAn: "P" },
+    { id: "h", cau: "Đổi trả trong 7 ngày, có hóa đơn đầy đủ", dapAn: "T" }
+  ];
+
+  function tach(cau) {
+    var s = cau.toLowerCase()
+      .replace(/[0-9]+([.,][0-9]+)*/g, " <số> ")
+      .replace(/[“”"':;,.!?()%\/+\-–]/g, " ");
+    return s.split(/\s+/).filter(function (w) { return w.length > 0; });
+  }
+
+  // duLieu: mảng {cau, nhan} với nhan ∈ {"T","P"}
+  function huanLuyen(duLieu) {
+    var dem = { T: {}, P: {} }, tong = { T: 0, P: 0 }, soCau = { T: 0, P: 0 }, tuVung = {};
+    duLieu.forEach(function (d) {
+      if (d.nhan !== "T" && d.nhan !== "P") return;
+      soCau[d.nhan]++;
+      tach(d.cau).forEach(function (w) {
+        dem[d.nhan][w] = (dem[d.nhan][w] || 0) + 1;
+        tong[d.nhan]++;
+        tuVung[w] = true;
+      });
+    });
+    return { dem: dem, tong: tong, soCau: soCau, V: Object.keys(tuVung).length };
+  }
+
+  function duDoan(mh, cau) {
+    if (mh.soCau.T === 0 || mh.soCau.P === 0) return null; // cần ví dụ của cả hai nhãn
+    var n = mh.soCau.T + mh.soCau.P;
+    var diem = { T: Math.log(mh.soCau.T / n), P: Math.log(mh.soCau.P / n) };
+    var dongGop = [];
+    tach(cau).forEach(function (w) {
+      var pT = ((mh.dem.T[w] || 0) + 1) / (mh.tong.T + mh.V + 1);
+      var pP = ((mh.dem.P[w] || 0) + 1) / (mh.tong.P + mh.V + 1);
+      diem.T += Math.log(pT); diem.P += Math.log(pP);
+      dongGop.push({ tu: w, lech: Math.log(pP) - Math.log(pT), biet: !!(mh.dem.T[w] || mh.dem.P[w]) });
+    });
+    var m = Math.max(diem.T, diem.P);
+    var eT = Math.exp(diem.T - m), eP = Math.exp(diem.P - m);
+    var xsP = eP / (eT + eP);
+    var nhan = xsP >= 0.5 ? "P" : "T";
+    // Từ ảnh hưởng mạnh nhất theo hướng của nhãn dự đoán
+    var huong = nhan === "P" ? 1 : -1;
+    var tuManh = dongGop.filter(function (x) { return x.biet && x.lech * huong > 0; })
+      .sort(function (a, b) { return b.lech * huong - a.lech * huong; })
+      .slice(0, 3).map(function (x) { return x.tu; });
+    return { nhan: nhan, doTinCay: Math.round((nhan === "P" ? xsP : 1 - xsP) * 100), tuManh: tuManh };
+  }
+
+  function danhGia(mh) {
+    var ketQua = CAU_THU.map(function (c) {
+      var d = duDoan(mh, c.cau);
+      return { id: c.id, cau: c.cau, dapAn: c.dapAn, duDoan: d, dung: d ? d.nhan === c.dapAn : false };
+    });
+    return { ketQua: ketQua, soDung: ketQua.filter(function (x) { return x.dung; }).length, tong: CAU_THU.length };
+  }
+
+  return { NHAN: NHAN, VI_DU: VI_DU, CAU_THU: CAU_THU, tach: tach, huanLuyen: huanLuyen, duDoan: duDoan, danhGia: danhGia };
+})();
+if (typeof module !== "undefined") module.exports = SQC;
+</script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var boHienTai = "it";
+  var nhan = {};          // id -> "T"/"P"
+  var viDuThem = [];      // {id, cau, nhan}
+  var moHinh = null, lich = [];
+
+  function dsDangDung(){ return SQC.VI_DU.filter(function(v){ return boHienTai==="du" || v.it; }); }
+  function ve(){
+    var html = dsDangDung().map(function(v){
+      var n = nhan[v.id];
+      return "<div class='vd'><span class='cau'>"+v.id+". "+v.cau+"</span>"+
+        "<button class='T"+(n==="T"?" on":"")+"' data-id='"+v.id+"' data-n='T'>Kiểm chứng được</button>"+
+        "<button class='P"+(n==="P"?" on":"")+"' data-id='"+v.id+"' data-n='P'>Phóng đại</button></div>";
+    }).join("");
+    html += viDuThem.map(function(v,i){
+      return "<div class='vd'><span class='cau'>★ "+v.cau.replace(/</g,"&lt;")+" <i>(ví dụ của nhóm)</i></span><span class='"+v.nhan+"-tag'>"+SQC.NHAN[v.nhan]+"</span> <button data-xoa='"+i+"'>Xóa</button></div>";
+    }).join("");
+    $("dsViDu").innerHTML = html;
+    $("dsViDu").querySelectorAll("button[data-id]").forEach(function(b){
+      b.onclick = function(){ nhan[b.dataset.id] = b.dataset.n; ve(); };
+    });
+    $("dsViDu").querySelectorAll("button[data-xoa]").forEach(function(b){
+      b.onclick = function(){ viDuThem.splice(Number(b.dataset.xoa),1); ve(); };
+    });
+    $("boIt").classList.toggle("on", boHienTai==="it");
+    $("boDu").classList.toggle("on", boHienTai==="du");
+  }
+  $("boIt").onclick = function(){ boHienTai="it"; ve(); };
+  $("boDu").onclick = function(){ boHienTai="du"; ve(); };
+  $("goiY").onclick = function(){ dsDangDung().forEach(function(v){ nhan[v.id]=v.goiY; }); ve(); };
+  $("xoaNhan").onclick = function(){ nhan = {}; ve(); };
+  $("themVD").onclick = function(){
+    var c = $("cauMoi").value.trim(); if (!c) return;
+    viDuThem.push({cau:c, nhan:$("nhanMoi").value}); $("cauMoi").value=""; ve();
+  };
+
+  function duLieu(){
+    var d = dsDangDung().filter(function(v){ return nhan[v.id]; }).map(function(v){ return {cau:v.cau, nhan:nhan[v.id]}; });
+    return d.concat(viDuThem.map(function(v){ return {cau:v.cau, nhan:v.nhan}; }));
+  }
+  $("huanLuyen").onclick = function(){
+    var d = duLieu();
+    var soT = d.filter(function(x){return x.nhan==="T";}).length, soP = d.length - soT;
+    if (soT===0 || soP===0){ $("ttHL").textContent = "Cần ít nhất 1 ví dụ cho MỖI nhãn. Hãy gắn nhãn thêm."; moHinh=null; return; }
+    var chuaGan = dsDangDung().filter(function(v){ return !nhan[v.id]; }).length;
+    moHinh = SQC.huanLuyen(d);
+    $("ttHL").textContent = "Máy đã học " + d.length + " ví dụ (" + soT + " kiểm chứng được, " + soP + " phóng đại)" + (chuaGan ? "; còn " + chuaGan + " câu chưa gắn nhãn nên máy bỏ qua." : ".");
+  };
+  function veKQ(){
+    var r = SQC.danhGia(moHinh), hien = $("hienDA").checked;
+    $("diem").textContent = r.soDung + "/" + r.tong;
+    $("bangKQ").innerHTML = r.ketQua.map(function(k){
+      var dd = k.duDoan, c = SQC.CAU_THU.filter(function(x){return x.id===k.id;})[0];
+      var tu = dd.tuManh.length ? dd.tuManh.map(function(w){return w==="<số>" ? "<i>(một con số)</i>" : "“"+w+"”";}).join(", ") : "<i>không có từ quen – máy đoán theo thói quen</i>";
+      return "<tr><td>"+k.id+". "+k.cau+(hien && c.ghiChu && !k.dung ? "<div class='ghi-chu'>💡 "+c.ghiChu+"</div>" : "")+"</td>"+
+        "<td><span class='"+dd.nhan+"-tag'>"+SQC.NHAN[dd.nhan]+"</span></td><td>"+dd.doTinCay+"%</td><td>"+tu+"</td>"+
+        "<td class='cotDA'>"+(hien ? "<span class='"+(k.dung?"dung":"sai")+"'>"+(k.dung?"✔ ":"✘ ")+SQC.NHAN[k.dapAn]+"</span>" : "—")+"</td></tr>";
+    }).join("");
+    return r;
+  }
+  $("thu").onclick = function(){
+    $("huanLuyen").onclick(); if (!moHinh) return; // luôn học lại theo nhãn hiện tại
+    $("vungKQ").classList.remove("an");
+    var r = veKQ();
+    lich.push((boHienTai==="it"?"Bộ ít":"Bộ đầy đủ") + (viDuThem.length?" + "+viDuThem.length+" ví dụ của nhóm":"") + ": đúng " + r.soDung + "/" + r.tong);
+    $("lichSu").innerHTML = "<p><b>Nhật kí các lần thử:</b><br>" + lich.map(function(x,i){return (i+1)+". "+x;}).join("<br>") + "</p>";
+  };
+  $("hienDA").onchange = function(){ if (moHinh && !$("vungKQ").classList.contains("an")) veKQ(); };
+  ve();
+  window.__SQC_UI = { trangThai: function(){ return { bo: boHienTai, nhan: nhan, lich: lich }; } };
+})();
+</script>
+</body>
+</html>
